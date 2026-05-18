@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.ComponentModel.Design;
 
 namespace Juego_Ajedrez
 {
@@ -346,6 +347,7 @@ namespace Juego_Ajedrez
                 switch (opcion)
                 {
                     case 1:
+                        IniciarPartida();
                         break;
                     case 2:
                         MostrarReglas();
@@ -365,7 +367,76 @@ namespace Juego_Ajedrez
             void IniciarPartida()
             {
                 Console.Clear();
+                Console.WriteLine("Ingrese nombre Jugador 1 (J1):");
+                Jugador j1 = new Jugador(Console.ReadLine(), "J1");
+                Console.WriteLine();
+                Console.WriteLine("Ingrese nombre Jugador 2 (J2):");
+                Jugador j2 = new Jugador(Console.ReadLine(), "J2");
 
+                Tablero tablero = new Tablero();
+                bool FinJuego = false;
+                Jugador Turno = j1;
+                Jugador oponente = j2;
+
+                while (!FinJuego)
+                {
+                    Console.Clear();
+                    tablero.DibujarTablero();
+                    Console.WriteLine($"\nTurno de: {Turno.nombre} ({Turno.equipo}) || Puntos: {Turno.puntaje}");
+
+                    int fO = -1, cO = -1, fD = -1, cD = -1;
+                    bool posicionesValidas = false;
+
+                    while (!posicionesValidas)
+                    {
+                        try
+                        {
+                            Console.WriteLine("Ingrese el movimiento (Ejemplo: FilaOrigen ColumnaOrigen FilaDestino ColumnaDestino -- '1 2 2 2')");
+                            string[] entradas = Console.ReadLine().Split(' ');
+                            fO = int.Parse(entradas[0]);
+                            cO = int.Parse(entradas[1]);
+                            fD = int.Parse(entradas[2]);
+                            cD = int.Parse(entradas[3]);
+                            posicionesValidas = true;
+                        }
+                        catch
+                        {
+                            Console.WriteLine();
+                            Console.WriteLine("Dato no válidos");
+                            Console.WriteLine();
+                            Console.WriteLine("Utilize 4 números separados como el ejemplo");
+                            Console.WriteLine();
+                        }
+                    }
+
+                    if (tablero.Mover(fO, cO, fD, cD, Turno))
+                    {
+                        if (tablero.ReyCapturado(oponente.equipo) || tablero.PiezasFaltantes(oponente.equipo) == 0)
+                        {
+                            Console.Clear();
+                            tablero.DibujarTablero();
+                            Console.WriteLine($"\n¡EL JUEGO TERMINÓ! El ganador fue {Turno.nombre} con {Turno.puntaje} puntos");
+                            ActualizarRecord(Turno);
+                            FinJuego = true;
+                            Console.ReadKey();
+                        }
+                        else
+                        {
+                            Jugador temporal = Turno;
+                            Turno = oponente;
+                            oponente = temporal;
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine();
+                        Console.WriteLine("Movimiento no válido");
+                        Console.WriteLine();
+                        Console.WriteLine("Presione una tecla para intentar de nuevo");
+                        Console.WriteLine();
+                        Console.ReadKey();
+                    }
+                }
             }
 
             void MostrarReglas()
