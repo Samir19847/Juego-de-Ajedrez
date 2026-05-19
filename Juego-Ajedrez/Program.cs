@@ -50,7 +50,7 @@ namespace Juego_Ajedrez
 
         public class Rey : Pieza
         {
-            public Rey(string equipo) : base(equipo) => Simbolo = equipo == "J1" ? "S1" : "S2";
+            public Rey(string equipo) : base(equipo) => Simbolo = equipo == "J1" ? "R1" : "R2";
 
             public override bool MovimientoValido(int fO, int cO, int fD, int cD, Pieza[,] tablero)
             {
@@ -141,7 +141,16 @@ namespace Juego_Ajedrez
                         }
                         else
                         {
+                            if(casillas[i, z].Equipo == "J1")
+                            {
+                                Console.ForegroundColor = ConsoleColor.Blue;
+                            }
+                            else
+                            {
+                                Console.ForegroundColor = ConsoleColor.Red;
+                            }
                             Console.Write(casillas[i, z].Simbolo + " ");
+                            Console.ResetColor();
                         }
                     }
                     Console.WriteLine();
