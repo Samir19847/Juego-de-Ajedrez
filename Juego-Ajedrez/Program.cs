@@ -17,21 +17,19 @@ namespace Juego_Ajedrez
         static string UserPassword = "";
         static int intentos = 3;
         static bool login = false;
-        static string recordNombre = "Nadie";
-        static int recorPuntaje = 0;
-        static bool hayRecord = false;
-
+        static List<(string nombre, int puntaje)> ranking = new List<(string, int)>();
         public class Jugador
         {
-            public string nombre {  get; set; }
+            public string nombre { get; set; }
             public string equipo { get; set; }
             public int puntaje { get; private set; }
-
-            public Jugador(string nombre1, string equipo1)
+            public ConsoleColor color { get; set; }
+            public Jugador(string nombre1, string equipo1, ConsoleColor color1)
             {
-                this.nombre=nombre1;
+                this.nombre = nombre1;
                 puntaje = 0;
                 this.equipo = equipo1;
+                this.color = color1;
             }
 
             public void SumarPuntos(int puntos)
@@ -39,15 +37,13 @@ namespace Juego_Ajedrez
                 puntaje += puntos;
             }
         }
-
         public abstract class Pieza
         {
             public string Equipo { get; set; }
-            public string Simbolo { get;  set; }
+            public string Simbolo { get; set; }
             public Pieza(string equipo) => Equipo = equipo;
             public abstract bool MovimientoValido(int fO, int cO, int FD, int CD, Pieza[,] tablero);
         }
-
         public class Rey : Pieza
         {
             public Rey(string equipo) : base(equipo) => Simbolo = equipo == "J1" ? "R1" : "R2";
@@ -56,7 +52,6 @@ namespace Juego_Ajedrez
             {
                 return Math.Abs(fD - fO) <= 1 && Math.Abs(cD - cO) <= 1;
             }
-
         }
 
         public class Torre : Pieza
@@ -65,10 +60,7 @@ namespace Juego_Ajedrez
 
             public override bool MovimientoValido(int fO, int cO, int fD, int cD, Pieza[,] tablero)
             {
-                if (fO != fD && cO != cD)
-                {
-                    return false;
-                }
+                if (fO != fD && cO != cD) return false;
                 if (fO == fD)
                 {
                     int paso = cO < cD ? 1 : -1;
@@ -91,15 +83,8 @@ namespace Juego_Ajedrez
             public override bool MovimientoValido(int fO, int cO, int fD, int cD, Pieza[,] tablero)
             {
                 int dir = Equipo == "J1" ? 1 : -1;
-                if (cD == cO && fD == fO + dir && tablero[fD, cD] == null)
-                {
-                    return true;
-                }
-                if (Math.Abs(cD - cO) == 1 && fD == fO + dir && tablero[fD, cD] != null)
-                {
-                    return true;
-                }
-
+                if (cD == cO && fD == fO + dir && tablero[fD, cD] == null) return true;
+                if (Math.Abs(cD - cO) == 1 && fD == fO + dir && tablero[fD, cD] != null) return true;
                 return false;
             }
         }
@@ -118,10 +103,10 @@ namespace Juego_Ajedrez
                 casillas[7, 4] = new Rey("J2");
                 casillas[7, 0] = new Torre("J2"); casillas[7, 7] = new Torre("J2");
                 casillas[6, 2] = new Soldado("J2"); casillas[6, 3] = new Soldado("J2");
-                casillas[6, 4] = new Soldado("J2"); casillas[6, 5] = new Soldado("J2"); 
+                casillas[6, 4] = new Soldado("J2"); casillas[6, 5] = new Soldado("J2");
             }
 
-            public void DibujarTablero()
+            public void DibujarTablero(Jugador j1, Jugador j2)
             {
                 Console.WriteLine("    0  1  2  3  4  5  6  7");
                 Console.WriteLine("  -------------------------");
@@ -136,14 +121,7 @@ namespace Juego_Ajedrez
                         }
                         else
                         {
-                            if(casillas[i, z].Equipo == "J1")
-                            {
-                                Console.ForegroundColor = ConsoleColor.Blue;
-                            }
-                            else
-                            {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                            }
+                            Console.ForegroundColor = casillas[i, z].Equipo == "J1" ? j1.color : j2.color;
                             Console.Write(casillas[i, z].Simbolo + " ");
                             Console.ResetColor();
                         }
@@ -155,30 +133,18 @@ namespace Juego_Ajedrez
             public bool Mover(int fO, int cO, int fD, int cD, Jugador actual)
             {
                 if (fO < 0 || fO > 7 || cO < 0 || cO > 7 || fD < 0 || fD > 7 || cD < 0 || cD > 7)
-                {
                     return false;
-                }
 
                 Pieza po = casillas[fO, cO];
-                if (po == null || po.Equipo != actual.equipo)
-                {
-                    return false;
-                }
-
-                if (casillas[fD, cD] != null && casillas[fD, cD].Equipo == actual.equipo)
-                {
-                    return false;
-                }
+                if (po == null || po.Equipo != actual.equipo) return false;
+                if (casillas[fD, cD] != null && casillas[fD, cD].Equipo == actual.equipo) return false;
 
                 if (po.MovimientoValido(fO, cO, fD, cD, casillas))
                 {
                     if (casillas[fD, cD] != null)
                     {
                         int puntos = 10;
-                        if (casillas[fD, cD] is Rey)
-                        {
-                            puntos += 50;
-                        }
+                        if (casillas[fD, cD] is Rey) puntos += 50;
                         actual.SumarPuntos(puntos);
                     }
                     casillas[fD, cD] = po;
@@ -187,45 +153,29 @@ namespace Juego_Ajedrez
                 }
                 return false;
             }
-           
+
             public bool ReyCapturado(string Enemigo)
             {
                 for (int i = 0; i < 8; i++)
-                {
                     for (int z = 0; z < 8; z++)
-                    {
                         if (casillas[i, z] is Rey && casillas[i, z].Equipo == Enemigo)
-                        {
                             return false;
-                        }
-                    }
-                }
                 return true;
             }
 
             public int PiezasFaltantes(string equipo)
             {
                 int contador = 0;
-                for (int i = 0; i < 8;i++)
-                {
-                    for (int z = 0; z < 8;z++)
-                    {
+                for (int i = 0; i < 8; i++)
+                    for (int z = 0; z < 8; z++)
                         if (casillas[i, z] != null && casillas[i, z].Equipo == equipo)
-                        {
                             contador++;
-                        }
-                    }
-                }
                 return contador;
             }
         }
         static void Main(string[] args)
         {
-            void TClear()
-            {
-                Console.ReadKey();
-                Console.Clear();
-            }
+            void TClear() { Console.ReadKey(); Console.Clear(); }
 
             void MClear()
             {
@@ -243,17 +193,10 @@ namespace Juego_Ajedrez
                 while (true)
                 {
                     ConsoleKeyInfo key = Console.ReadKey(true);
-
-                    if (key.Key == ConsoleKey.Enter)
-                    {
-                        break;
-                    }
-
+                    if (key.Key == ConsoleKey.Enter) break;
                     if (key.Key == ConsoleKey.Backspace && sb.Length > 0)
                     {
-
                         sb.Remove(sb.Length - 1, 1);
-
                         Console.Write("\b \b");
                     }
                     else if (!char.IsControl(key.KeyChar))
@@ -299,10 +242,9 @@ namespace Juego_Ajedrez
                     TClear();
                     Console.ResetColor();
                 }
-
             }
             Console.Clear();
-            if (login == true)
+            if (login)
             {
                 Console.ForegroundColor = ConsoleColor.Green;
                 Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
@@ -312,7 +254,7 @@ namespace Juego_Ajedrez
                 Console.ResetColor();
                 MClear();
             }
-            else if (login == false)
+            else
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.Write("Intentos acabados. Acceso denegado.\nIngrese cualquier letra para salir del programa: ");
@@ -334,7 +276,7 @@ namespace Juego_Ajedrez
                 Console.WriteLine("-_-              JUEGO DE TABLERO             -_-");
                 Console.WriteLine("-_-            1. Iniciar Partida             -_-");
                 Console.WriteLine("-_-            2. Ver reglas del Juego        -_-");
-                Console.WriteLine("-_-            3. Ver puntaje más alto        -_-");
+                Console.WriteLine("-_-            3. Ranking                     -_-");  
                 Console.WriteLine("-_-            4. Salir                       -_-");
                 Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
                 Console.WriteLine();
@@ -342,9 +284,8 @@ namespace Juego_Ajedrez
                 validacion = int.TryParse(Console.ReadLine(), out opcion);
                 while (!validacion || opcion < 1 || opcion > 4)
                 {
-                    Console.WriteLine();
                     Console.ForegroundColor = ConsoleColor.Red;
-                    Console.Write("Opción no válida.\nPor favor, seleccione una opción del 1 al 4: ");
+                    Console.Write("\nOpción no válida.\nPor favor, seleccione una opción del 1 al 4: ");
                     Console.ResetColor();
                     validacion = int.TryParse(Console.ReadLine(), out opcion);
                 }
@@ -357,26 +298,68 @@ namespace Juego_Ajedrez
                         MostrarReglas();
                         break;
                     case 3:
-                        VerPuntajeMasAlto();
+                        VerRanking();
                         break;
                     case 4:
                         Console.Clear();
                         Console.WriteLine("Saliendo del programa...");
                         Console.WriteLine();
                         break;
-
                 }
             } while (opcion != 4);
-            
+
+            ConsoleColor ElegirColor(string nombreJugador, ConsoleColor colorUsado)
+            {
+                var opciones = new List<(string nombre, ConsoleColor color)>
+                {
+                    ("Rojo",      ConsoleColor.Red),
+                    ("Verde",     ConsoleColor.Green),
+                    ("Amarillo",  ConsoleColor.Yellow),
+                    ("Azul",      ConsoleColor.Blue),
+                    ("Magenta",   ConsoleColor.Magenta),
+                    ("Cian",      ConsoleColor.Cyan),
+                    ("Blanco",    ConsoleColor.White),
+                };
+                var disponibles = opciones.Where(o => o.color != colorUsado).ToList();
+
+                Console.WriteLine($"\nElige el color para {nombreJugador}:");
+                for (int i = 0; i < disponibles.Count; i++)
+                {
+                    Console.ForegroundColor = disponibles[i].color;
+                    Console.WriteLine($"  {i + 1}. {disponibles[i].nombre}");
+                    Console.ResetColor();
+                }
+                int sel = 0;
+                bool ok = false;
+                while (!ok)
+                {
+                    Console.Write("Opción: ");
+                    ok = int.TryParse(Console.ReadLine(), out sel) && sel >= 1 && sel <= disponibles.Count;
+                    if (!ok)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine($"Elige un número del 1 al {disponibles.Count}.");
+                        Console.ResetColor();
+                    }
+                }
+                return disponibles[sel - 1].color;
+            }
+
             void IniciarPartida()
             {
                 Console.Clear();
-                Console.WriteLine("Ingrese nombre Jugador 1 (J1):");
-                Jugador j1 = new Jugador(Console.ReadLine(), "J1");
-                Console.WriteLine();
-                Console.WriteLine("Ingrese nombre Jugador 2 (J2):");
-                Jugador j2 = new Jugador(Console.ReadLine(), "J2");
+                Console.Write("Ingrese nombre Jugador 1 (J1): ");
+                string nombreJ1 = Console.ReadLine();
 
+                Console.Write("Ingrese nombre Jugador 2 (J2): ");
+                string nombreJ2 = Console.ReadLine(); 
+                Console.Clear();
+                ConsoleColor colorJ1 = ElegirColor(nombreJ1, ConsoleColor.Black);
+                Console.Clear();
+                ConsoleColor colorJ2 = ElegirColor(nombreJ2, colorJ1);
+                Console.Clear();
+                Jugador j1 = new Jugador(nombreJ1, "J1", colorJ1);
+                Jugador j2 = new Jugador(nombreJ2, "J2", colorJ2);
                 Tablero tablero = new Tablero();
                 bool FinJuego = false;
                 Jugador Turno = j1;
@@ -385,8 +368,14 @@ namespace Juego_Ajedrez
                 while (!FinJuego)
                 {
                     Console.Clear();
-                    tablero.DibujarTablero();
-                    Console.WriteLine($"\nTurno de: {Turno.nombre} ({Turno.equipo}) || Puntos: {Turno.puntaje}");
+                    Console.BackgroundColor = Turno.color;
+                    Console.ForegroundColor = ConsoleColor.Black;
+                    Console.WriteLine($"  TURNO DE: {Turno.nombre} ({Turno.equipo})  |  Puntos: {Turno.puntaje}  ");
+                    Console.ResetColor();
+                    Console.WriteLine();
+
+                    tablero.DibujarTablero(j1, j2);
+                    Console.WriteLine();
 
                     int fO = -1, cO = -1, fD = -1, cD = -1;
                     bool posicionesValidas = false;
@@ -395,7 +384,9 @@ namespace Juego_Ajedrez
                     {
                         try
                         {
-                            Console.WriteLine("Ingrese el movimiento (Ejemplo: FilaOrigen ColumnaOrigen FilaDestino ColumnaDestino -- '1 2 2 2')");
+                            Console.WriteLine("_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_ Movimiento -_-_-_-_-_-_-_-_-_-_-_-_-_-_");
+                            Console.WriteLine("Ejemplo: FilaOrigen ColumnaOrigen FilaDestino ColumnaDestino -- "+ "1 2 2 2");
+                            Console.Write("Ingrese el movimiento: ");
                             string[] entradas = Console.ReadLine().Split(' ');
                             fO = int.Parse(entradas[0]);
                             cO = int.Parse(entradas[1]);
@@ -406,11 +397,7 @@ namespace Juego_Ajedrez
                         catch
                         {
                             Console.ForegroundColor = ConsoleColor.Red;
-                            Console.WriteLine();
-                            Console.WriteLine("Dato no válidos.");
-                            Console.WriteLine();
-                            Console.WriteLine("Utilize 4 números separados como el ejemplo.");
-                            Console.WriteLine();
+                            Console.WriteLine("\nDato no válido. Utilice 4 números separados por espacio.\n");
                             Console.ResetColor();
                         }
                     }
@@ -419,14 +406,17 @@ namespace Juego_Ajedrez
                     {
                         if (tablero.ReyCapturado(oponente.equipo) || tablero.PiezasFaltantes(oponente.equipo) == 0)
                         {
+                            ActualizarRanking(Turno);
                             Console.Clear();
+                            tablero.DibujarTablero(j1, j2);
                             Console.ForegroundColor = ConsoleColor.Green;
-                            tablero.DibujarTablero();
-                            Console.WriteLine($"\n¡EL JUEGO TERMINÓ! El ganador fue {Turno.nombre} con {Turno.puntaje} puntos");
-                            ActualizarRecord(Turno);
-                            FinJuego = true;
-                            Console.ReadKey();
+                            Console.WriteLine($"\n¡EL JUEGO TERMINÓ!\nGanador: {Turno.nombre} con {Turno.puntaje} puntos");
                             Console.ResetColor();
+                            Console.WriteLine();
+                            MostrarRankingResumen();
+                            Console.Write("\nPresione cualquier tecla para continuar: ");
+                            Console.ReadKey();
+                            FinJuego = true;
                         }
                         else
                         {
@@ -438,15 +428,66 @@ namespace Juego_Ajedrez
                     else
                     {
                         Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine();
-                        Console.WriteLine("Movimiento no válido.");
-                        Console.WriteLine();
-                        Console.WriteLine("Presione una tecla para intentar de nuevo.");
-                        Console.WriteLine();
+                        Console.WriteLine("\nMovimiento no válido. Presione una tecla para intentar de nuevo.\n");
                         Console.ReadKey();
                         Console.ResetColor();
                     }
                 }
+            }
+            void ActualizarRanking(Jugador ganador)
+            {
+                ranking.Add((ganador.nombre, ganador.puntaje));
+                ranking = ranking.OrderByDescending(r => r.puntaje).Take(10).ToList();
+            }
+            void MostrarRankingResumen()
+            {
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
+                Console.WriteLine("-_-                  RANKING                  -_-");
+                Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
+                Console.ResetColor();
+
+                string[] medallas = { "", "", "" };
+                for (int i = 0; i < 3; i++)
+                {
+                    if (i < ranking.Count)
+                        Console.WriteLine($"  {medallas[i]}  #{i + 1}  {ranking[i].nombre,-20} {ranking[i].puntaje} pts");
+                    else
+                        Console.WriteLine($"  {medallas[i]}  #{i + 1}  No hay registro");
+                }
+                Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
+            }
+            void VerRanking()
+            {
+                Console.Clear();
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
+                Console.WriteLine("-_-                   RANKING                  -_-");
+                Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
+                Console.ResetColor();
+
+                if (ranking.Count == 0)
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("\n  Aún no se han registrado puntajes.\n");
+                    Console.ResetColor();
+                }
+                else
+                {
+                    string[] medallas={"", "", ""};
+                    for (int i = 0; i < ranking.Count; i++)
+                    {
+                        string medalla = i < 3 ? medallas[i] + " " : "   ";
+                        if (i < 3) Console.ForegroundColor = ConsoleColor.Yellow;
+                        else Console.ResetColor();
+                        Console.WriteLine($"  {medalla} #{i + 1,-3} {ranking[i].nombre,-20} {ranking[i].puntaje} pts");
+                        Console.ResetColor();
+                    }
+                }
+
+                Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
+                Console.Write("\nPresione cualquier tecla para continuar: ");
+                Console.ReadKey();
             }
 
             void MostrarReglas()
@@ -464,7 +505,7 @@ namespace Juego_Ajedrez
                 Console.WriteLine("   Soldado  ->  x4");
                 Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
                 Console.WriteLine();
-                Console.ResetColor ();
+                Console.ResetColor();
                 Console.WriteLine("-_-_-_-_-_-_-_-_-  MOVIMIENTOS  -_-_-_-_-_-_-_-_-");
                 Console.WriteLine("   Rey     : Una casilla en cualquier direccion.");
                 Console.WriteLine("   Torre   : Linea recta, no salta piezas.");
@@ -489,44 +530,6 @@ namespace Juego_Ajedrez
                 Console.WriteLine();
                 Console.Write("Presione cualquier tecla para continuar: ");
                 Console.ReadKey();
-            }
-
-            void VerPuntajeMasAlto()
-            {
-                Console.Clear();
-                if (!hayRecord)
-                {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.Clear();
-                    Console.WriteLine();
-                    Console.WriteLine("Aún no se han registrado puntajes");
-                    Console.WriteLine();
-                    Console.ResetColor();
-                }
-                else
-                {
-                    Console.Clear();
-                    Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
-                    Console.WriteLine("-_-              Puntaje más alto             -_-");
-                    Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
-                    Console.WriteLine();
-                    Console.WriteLine($"Jugador: {recordNombre}");
-                    Console.WriteLine();
-                    Console.WriteLine($"Puntaje: {recorPuntaje}");
-                    Console.WriteLine();
-                    Console.Write("Presione cualquier tecla para continuar: ");
-                    Console.ReadKey();
-                }
-            }
-
-            void ActualizarRecord(Jugador ganador)
-            {
-                if (!hayRecord || ganador.puntaje >recorPuntaje)
-                {
-                    recordNombre = ganador.nombre;
-                    recorPuntaje = ganador.puntaje;
-                    hayRecord = true;
-                }
             }
         }
     }
