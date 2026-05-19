@@ -405,11 +405,13 @@ namespace Juego_Ajedrez
                         }
                         catch
                         {
+                            Console.ForegroundColor = ConsoleColor.Red;
                             Console.WriteLine();
-                            Console.WriteLine("Dato no válidos");
+                            Console.WriteLine("Dato no válidos.");
                             Console.WriteLine();
-                            Console.WriteLine("Utilize 4 números separados como el ejemplo");
+                            Console.WriteLine("Utilize 4 números separados como el ejemplo.");
                             Console.WriteLine();
+                            Console.ResetColor();
                         }
                     }
 
@@ -418,11 +420,13 @@ namespace Juego_Ajedrez
                         if (tablero.ReyCapturado(oponente.equipo) || tablero.PiezasFaltantes(oponente.equipo) == 0)
                         {
                             Console.Clear();
+                            Console.ForegroundColor = ConsoleColor.Green;
                             tablero.DibujarTablero();
                             Console.WriteLine($"\n¡EL JUEGO TERMINÓ! El ganador fue {Turno.nombre} con {Turno.puntaje} puntos");
                             ActualizarRecord(Turno);
                             FinJuego = true;
                             Console.ReadKey();
+                            Console.ResetColor();
                         }
                         else
                         {
@@ -433,12 +437,14 @@ namespace Juego_Ajedrez
                     }
                     else
                     {
+                        Console.ForegroundColor = ConsoleColor.Red;
                         Console.WriteLine();
-                        Console.WriteLine("Movimiento no válido");
+                        Console.WriteLine("Movimiento no válido.");
                         Console.WriteLine();
-                        Console.WriteLine("Presione una tecla para intentar de nuevo");
+                        Console.WriteLine("Presione una tecla para intentar de nuevo.");
                         Console.WriteLine();
                         Console.ReadKey();
+                        Console.ResetColor();
                     }
                 }
             }
@@ -451,12 +457,14 @@ namespace Juego_Ajedrez
                 Console.WriteLine("-_-                 De Ajedrez                -_-");
                 Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
                 Console.WriteLine();
+                Console.ForegroundColor = ConsoleColor.Yellow;
                 Console.WriteLine("-_-_-_-_-_-_-_-  PIEZAS POR JUGADOR  -_-_-_-_-_-_-");
                 Console.WriteLine("   Rey      ->  x1");
                 Console.WriteLine("   Torre    ->  x2");
                 Console.WriteLine("   Soldado  ->  x4");
                 Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
                 Console.WriteLine();
+                Console.ResetColor ();
                 Console.WriteLine("-_-_-_-_-_-_-_-_-  MOVIMIENTOS  -_-_-_-_-_-_-_-_-");
                 Console.WriteLine("   Rey     : Una casilla en cualquier direccion.");
                 Console.WriteLine("   Torre   : Linea recta, no salta piezas.");
@@ -464,12 +472,14 @@ namespace Juego_Ajedrez
                 Console.WriteLine("             no puede retroceder.");
                 Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
                 Console.WriteLine();
+                Console.ForegroundColor = ConsoleColor.Yellow;
                 Console.WriteLine("-_-_-_-_-_-_-_-  ATAQUE Y VICTORIA  -_-_-_-_-_-_-");
                 Console.WriteLine("   Moverse a casilla rival -> elimina esa pieza.");
                 Console.WriteLine("   Ganas si: Capturas al Rey rival.");
                 Console.WriteLine("   Ganas si: Eliminas todas las piezas del rival.");
                 Console.WriteLine("-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-");
                 Console.WriteLine();
+                Console.ResetColor();
                 Console.WriteLine("-_-_-_-_-_-_-_-_-_-  PROHIBIDO  -_-_-_-_-_-_-_-_-");
                 Console.WriteLine("   Salirse del tablero.");
                 Console.WriteLine("   Mover piezas del rival.");
@@ -486,10 +496,12 @@ namespace Juego_Ajedrez
                 Console.Clear();
                 if (!hayRecord)
                 {
+                    Console.ForegroundColor = ConsoleColor.Red;
                     Console.Clear();
                     Console.WriteLine();
                     Console.WriteLine("Aún no se han registrado puntajes");
                     Console.WriteLine();
+                    Console.ResetColor();
                 }
                 else
                 {
