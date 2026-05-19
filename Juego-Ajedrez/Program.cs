@@ -54,12 +54,7 @@ namespace Juego_Ajedrez
 
             public override bool MovimientoValido(int fO, int cO, int fD, int cD, Pieza[,] tablero)
             {
-                int dir = Equipo == "J1" ? 1 : -1;
-                if (cD == cO && fD == fO + dir && tablero[fD, cD] == null) return true;
-
-                if (Math.Abs(cD - cO) == 1 && fD == fO + dir && tablero[fD, cD] != null) return true;
-
-                return false;
+                return Math.Abs(fD - fO) <= 1 && Math.Abs(cD - cO) <= 1;
             }
 
         }
