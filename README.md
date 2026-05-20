@@ -6,8 +6,8 @@ Este proyecto consiste en un **juego de estrategia por turnos en consola**  en C
 
 ## Características del Proyecto
 
-* **Acceso Seguro (Login):** Módulo que valida una contraseña predefinida, y la oculta con asteriscos en tiempo de real.
-* **Interfaz en Consola:** Menú que permite iniciar la partida, consultar las reglas  y visualizar el récord del sistema.
+* **Acceso Seguro (Login):** Módulo que valida una contraseña predefinida, y la oculta con asteriscos en tiempo real.
+* **Interfaz en Consola:** Menú que permite iniciar la partida, consultar las reglas  y visualizar los récords del sistema.
 * **Motor de Juego:** Matriz que muestra el estado del tablero en cada turno, coordinando las piezas por jugador: 1 Rey, 2 Torres y 4 Soldados.
 * **Sistema de Movimiento y Ataque:** Movimientos validados por cada pieza (el Rey se mueve un paso, la Torre en línea recta sin saltar piezas, y el Soldado avanza hacia adelante o ataca en diagonal).
 * **Cálculo de Puntajes:** El sistema asigna 10 puntos por cada soldado o torre eliminada, y 60 puntos por capturar al rey rival.
